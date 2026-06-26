@@ -1,0 +1,194 @@
+-- ============================================================
+-- LOGISTICS ANALYTICS PROJECT
+-- ============================================================
+
+
+-- Query 1: Calculate Total Number of Orders
+
+SELECT
+    COUNT("Order ID") AS total_orders
+FROM orders;
+
+
+-- ============================================================
+
+-- Query 2: Calculate On-Time Delivery Rate
+
+SELECT
+    ROUND(
+        (100.0 * SUM(CASE WHEN "Is On Time" = 1 THEN 1 ELSE 0 END) / COUNT(*))::numeric,
+        2
+    ) AS on_time_delivery_rate
+FROM orders;
+
+
+-- ============================================================
+
+-- Query 3: Find Average Customer Satisfaction Score
+
+SELECT
+    ROUND(AVG("Customer Satisfaction Score"), 2) AS average_csat
+FROM orders;
+
+
+-- ============================================================
+
+-- Query 4: Calculate Average Delivery Time
+
+SELECT
+    ROUND(AVG("Delivery Time Hours"), 2) AS average_delivery_time_hours
+FROM orders;
+
+
+-- ============================================================
+
+-- Query 5: Identify Top 10 Drivers by Total Deliveries
+
+SELECT
+    "Driver Name",
+    COUNT("Order ID") AS total_deliveries
+FROM orders
+GROUP BY "Driver Name"
+ORDER BY total_deliveries DESC
+LIMIT 10;
+
+
+-- ============================================================
+
+-- Query 6: Find Drivers with the Highest Delay Percentage
+
+SELECT
+    "Driver Name",
+    COUNT(*) AS total_deliveries,
+    SUM("Is Delayed") AS delayed_deliveries,
+    ROUND(
+        (100.0 * SUM("Is Delayed") / COUNT(*))::numeric,
+        2
+    ) AS delay_percentage
+FROM orders
+GROUP BY "Driver Name"
+ORDER BY delay_percentage DESC
+LIMIT 10;
+
+
+-- ============================================================
+
+-- Query 7: Evaluate Hub Performance Based on On-Time Deliveries
+
+SELECT
+    "Hub Name",
+    COUNT("Order ID") AS orders_processed,
+    ROUND(
+        (100.0 * SUM("Is On Time") / COUNT(*))::numeric,
+        2
+    ) AS on_time_rate
+FROM orders
+GROUP BY "Hub Name"
+ORDER BY on_time_rate DESC;
+
+
+-- ============================================================
+
+-- Query 8: Calculate Average Delivery Time by Vehicle Type
+
+SELECT
+    "Vehicle Type",
+    ROUND(AVG("Delivery Time Hours"), 2) AS avg_delivery_time
+FROM orders
+GROUP BY "Vehicle Type"
+ORDER BY avg_delivery_time;
+
+
+-- ============================================================
+
+-- Query 9: Compare Average Customer Satisfaction Across Drivers
+
+SELECT
+    "Driver Name",
+    ROUND(AVG("Customer Satisfaction Score"), 2) AS average_csat
+FROM orders
+GROUP BY "Driver Name"
+ORDER BY average_csat DESC;
+
+
+-- ============================================================
+
+-- Query 10: Find Vehicle Utilization Based on Total Deliveries
+
+SELECT
+    "Vehicle Type",
+    COUNT("Order ID") AS total_trips
+FROM orders
+GROUP BY "Vehicle Type"
+ORDER BY total_trips DESC;
+
+
+-- ============================================================
+
+-- Query 11: Analyze Monthly Order Volume
+
+SELECT
+    TO_CHAR("Order Date", 'Month') AS month_name,
+    EXTRACT(MONTH FROM "Order Date") AS month_number,
+    COUNT("Order ID") AS total_orders
+FROM orders
+GROUP BY month_name, month_number
+ORDER BY month_number;
+
+
+-- ============================================================
+
+-- Query 12: Identify the Top 5 Hubs by Total Orders Processed
+
+SELECT
+    "Hub Name",
+    COUNT("Order ID") AS total_orders
+FROM orders
+GROUP BY "Hub Name"
+ORDER BY total_orders DESC
+LIMIT 5;
+
+
+-- ============================================================
+
+-- Query 13: Find the Average Delivery Time for Each Hub
+
+SELECT
+    "Hub Name",
+    ROUND(AVG("Delivery Time Hours"), 2) AS avg_delivery_time
+FROM orders
+GROUP BY "Hub Name"
+ORDER BY avg_delivery_time;
+
+
+-- ============================================================
+
+-- Query 14: Rank Drivers by Total Deliveries
+
+SELECT
+    "Driver Name",
+    COUNT("Order ID") AS total_deliveries,
+    RANK() OVER (
+        ORDER BY COUNT("Order ID") DESC
+    ) AS driver_rank
+FROM orders
+GROUP BY "Driver Name";
+
+
+-- ============================================================
+
+-- Query 15: Summarize Driver Performance Metrics
+
+SELECT
+    "Driver Name",
+    COUNT("Order ID") AS total_deliveries,
+    ROUND(AVG("Customer Satisfaction Score"), 2) AS avg_csat,
+    ROUND(AVG("Delivery Time Hours"), 2) AS avg_delivery_time,
+    ROUND(
+        (100.0 * SUM("Is On Time") / COUNT(*))::numeric,
+        2
+    ) AS on_time_rate
+FROM orders
+GROUP BY "Driver Name"
+ORDER BY on_time_rate DESC, avg_csat DESC;
+
